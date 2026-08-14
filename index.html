@@ -19,12 +19,13 @@
     // ⚠️ PASTE YOUR EXACT FIREBASE API KEY HERE ⚠️
     const firebaseConfig = {
   apiKey: "AIzaSyAJ4AmYcYo4p-e7neebjfiaDkT4JwTGD-o",
-      authDomain: "my-personal-assistant-6201c.firebaseapp.com",
-      projectId: "my-personal-assistant-6201c",
-      storageBucket: "my-personal-assistant-6201c.firebasestorage.app",
-      messagingSenderId: "652747809074",
-      appId: "1:652747809074:web:2590f9e8e25590f565772b"
-    };
+  authDomain: "my-personal-assistant-6201c.firebaseapp.com",
+  projectId: "my-personal-assistant-6201c",
+  storageBucket: "my-personal-assistant-6201c.firebasestorage.app",
+  messagingSenderId: "652747809074",
+  appId: "1:652747809074:web:2590f9e8e25590f565772b",
+  measurementId: "G-KYKP08D2W0"
+};
 
     firebase.initializeApp(firebaseConfig);
     const auth = firebase.auth();
@@ -120,13 +121,14 @@
         <button id="tab-user-btn" onclick="switchDashboardTab('user')" class="py-2 px-4 border-b-2 border-indigo-500 font-semibold text-sm text-indigo-400 transition-colors">
           <i class="fa-solid fa-list-check mr-1.5"></i> My Workspace
         </button>
-        <!-- Admin button is hidden by default -->
         <button id="tab-admin-btn" onclick="switchDashboardTab('admin')" class="hidden py-2 px-4 border-b-2 border-transparent font-semibold text-sm text-slate-400 hover:text-slate-200 transition-colors">
           <i class="fa-solid fa-chart-pie mr-1.5"></i> Admin Analytics & Users
         </button>
       </div>
 
+      <!-- ========================================== -->
       <!-- USER WORKSPACE TAB -->
+      <!-- ========================================== -->
       <div id="user-workspace-tab" class="space-y-6">
         
         <div class="flex flex-col sm:flex-row justify-between items-center gap-4 bg-slate-800/80 p-4 rounded-xl border border-slate-700 shadow-sm">
@@ -137,7 +139,7 @@
 
           <div class="flex flex-wrap items-center gap-2">
             <button onclick="requestNotificationPermission()" class="bg-slate-700 hover:bg-slate-600 text-slate-200 text-xs font-medium px-3 py-2 rounded-lg flex items-center gap-2 transition">
-              <i class="fa-solid fa-bell text-amber-400"></i> Reminders
+              <i class="fa-solid fa-bell text-amber-400"></i> Enable Reminders
             </button>
             <button onclick="seedInitialTasks()" class="bg-slate-700 hover:bg-slate-600 text-slate-200 text-xs font-medium px-3 py-2 rounded-lg flex items-center gap-2 transition">
               <i class="fa-solid fa-file-import"></i> Load Timetable
@@ -155,9 +157,7 @@
               <h2 class="text-base font-bold text-slate-200 flex items-center gap-2">
                 <i class="fa-solid fa-chart-line text-indigo-400"></i> Daily Completion Overview
               </h2>
-              <p class="text-xs text-slate-400 mt-1">Real-time status of completed timetable tasks for today.</p>
             </div>
-
             <div class="space-y-2">
               <div class="flex justify-between text-sm font-semibold">
                 <span class="text-slate-300">Progress</span>
@@ -167,7 +167,6 @@
                 <div id="progress-bar" class="bg-indigo-500 h-full transition-all duration-500" style="width: 0%"></div>
               </div>
             </div>
-
             <div class="grid grid-cols-3 gap-3 text-center pt-2">
               <div class="bg-slate-900/60 p-2.5 rounded-lg border border-slate-700/50">
                 <p class="text-xs text-slate-400">Total</p>
@@ -183,7 +182,6 @@
               </div>
             </div>
           </div>
-
           <div class="bg-slate-800/80 border border-slate-700 rounded-xl p-5 flex flex-col items-center justify-center shadow-sm">
             <h3 class="text-xs font-semibold text-slate-400 uppercase tracking-wider mb-2">Completion Graph</h3>
             <div class="w-40 h-40 relative">
@@ -204,7 +202,7 @@
                   <th class="py-2.5 px-3">Category</th>
                   <th class="py-2.5 px-3">Priority</th>
                   <th class="py-2.5 px-3 text-center">Reminder</th>
-                  <th class="py-2.5 px-3 text-right">Action</th>
+                  <th class="py-2.5 px-3 text-right">Actions</th>
                 </tr>
               </thead>
               <tbody id="task-tbody" class="divide-y divide-slate-700/50">
@@ -214,7 +212,7 @@
           </div>
         </div>
 
-        <!-- Nightly Submission (Opens 10 PM - 5 AM) -->
+        <!-- Nightly Submission -->
         <div class="bg-slate-800/80 border border-slate-700 rounded-xl p-5 space-y-4 shadow-sm">
           <div class="flex flex-col sm:flex-row justify-between sm:items-center gap-3 border-b border-slate-700 pb-3">
             <div>
@@ -227,7 +225,6 @@
               <span class="w-2 h-2 rounded-full bg-slate-500"></span> Checking Status...
             </div>
           </div>
-
           <div class="space-y-3">
             <textarea id="submission-notes" rows="3" placeholder="Add end-of-day summary notes..."
                       class="w-full bg-slate-900 border border-slate-700 rounded-lg p-3 text-sm text-white outline-none focus:border-indigo-500 disabled:opacity-50 transition"></textarea>
@@ -240,25 +237,25 @@
 
       </div>
 
+      <!-- ========================================== -->
       <!-- ADMIN ANALYTICS TAB -->
+      <!-- ========================================== -->
       <div id="admin-analytics-tab" class="space-y-6 hidden">
         <div class="grid grid-cols-1 sm:grid-cols-4 gap-4">
           <div class="bg-slate-800/80 border border-slate-700 p-4 rounded-xl flex items-center justify-between shadow-sm">
             <div>
-              <p class="text-xs text-slate-400 uppercase font-semibold">Total Registered Users</p>
+              <p class="text-xs text-slate-400 uppercase font-semibold">Total Users</p>
               <p id="admin-stat-users" class="text-2xl font-bold text-indigo-400 mt-1">0</p>
             </div>
             <div class="p-3 bg-indigo-500/10 text-indigo-400 rounded-xl"><i class="fa-solid fa-users text-xl"></i></div>
           </div>
-
           <div class="bg-slate-800/80 border border-slate-700 p-4 rounded-xl flex items-center justify-between shadow-sm">
             <div>
-              <p class="text-xs text-slate-400 uppercase font-semibold">Total Active Tasks</p>
+              <p class="text-xs text-slate-400 uppercase font-semibold">Total Tasks</p>
               <p id="admin-stat-tasks" class="text-2xl font-bold text-emerald-400 mt-1">0</p>
             </div>
             <div class="p-3 bg-emerald-500/10 text-emerald-400 rounded-xl"><i class="fa-solid fa-tasks text-xl"></i></div>
           </div>
-
           <div class="bg-slate-800/80 border border-slate-700 p-4 rounded-xl flex items-center justify-between shadow-sm">
             <div>
               <p class="text-xs text-slate-400 uppercase font-semibold">Overall Completion</p>
@@ -266,10 +263,9 @@
             </div>
             <div class="p-3 bg-amber-500/10 text-amber-400 rounded-xl"><i class="fa-solid fa-circle-check text-xl"></i></div>
           </div>
-
           <div class="bg-slate-800/80 border border-slate-700 p-4 rounded-xl flex items-center justify-between shadow-sm">
             <div>
-              <p class="text-xs text-slate-400 uppercase font-semibold">Nightly Submissions</p>
+              <p class="text-xs text-slate-400 uppercase font-semibold">Submissions</p>
               <p id="admin-stat-submissions" class="text-2xl font-bold text-purple-400 mt-1">0</p>
             </div>
             <div class="p-3 bg-purple-500/10 text-purple-400 rounded-xl"><i class="fa-solid fa-paper-plane text-xl"></i></div>
@@ -282,7 +278,7 @@
               <i class="fa-solid fa-user-gear text-indigo-400"></i> Registered Users & Live Activity
             </h3>
             <button onclick="fetchAdminAnalytics()" class="text-xs bg-slate-700 hover:bg-slate-600 text-slate-200 px-3 py-1.5 rounded-lg transition">
-              <i class="fa-solid fa-rotate mr-1"></i> Refresh Data
+              <i class="fa-solid fa-rotate mr-1"></i> Refresh
             </button>
           </div>
 
@@ -291,19 +287,38 @@
               <thead class="text-xs text-slate-400 uppercase bg-slate-900/50 border-b border-slate-700">
                 <tr>
                   <th class="py-2.5 px-3">User Name</th>
-                  <th class="py-2.5 px-3">Email Address</th>
-                  <th class="py-2.5 px-3">Joined Date</th>
+                  <th class="py-2.5 px-3">Email</th>
                   <th class="py-2.5 px-3">Total Tasks</th>
                   <th class="py-2.5 px-3">Completed</th>
-                  <th class="py-2.5 px-3">Status</th>
+                  <th class="py-2.5 px-3 text-center">Schedule</th>
                 </tr>
               </thead>
               <tbody id="admin-users-tbody" class="divide-y divide-slate-700/50">
-                <tr><td colspan="6" class="text-center py-6 text-slate-500">Loading analytics...</td></tr>
+                <tr><td colspan="5" class="text-center py-6 text-slate-500">Loading analytics...</td></tr>
               </tbody>
             </table>
           </div>
         </div>
+
+        <!-- Hidden Admin User Schedule Viewer -->
+        <div id="admin-schedule-viewer" class="bg-slate-900 border border-indigo-500/30 rounded-xl p-5 hidden">
+          <div class="flex justify-between items-center mb-4">
+            <h3 id="admin-schedule-name" class="text-indigo-400 font-bold">User's Schedule</h3>
+            <button onclick="document.getElementById('admin-schedule-viewer').classList.add('hidden')" class="text-slate-500 hover:text-rose-400"><i class="fa-solid fa-xmark"></i></button>
+          </div>
+          <table class="w-full text-left text-sm text-slate-300">
+            <thead class="text-xs text-slate-400 uppercase border-b border-slate-700">
+              <tr>
+                <th class="py-2">Time</th>
+                <th class="py-2">Task</th>
+                <th class="py-2">Status</th>
+              </tr>
+            </thead>
+            <tbody id="admin-schedule-tbody" class="divide-y divide-slate-800">
+            </tbody>
+          </table>
+        </div>
+
       </div>
 
     </div>
@@ -314,6 +329,7 @@
     let currentUser = null;
     let unsubscribeUserTasks = null;
     let chartInstance = null;
+    let currentTasksList = []; // Holds live tasks for reminders
     const dateInput = document.getElementById('selected-date');
     
     dateInput.value = new Date().toISOString().split('T')[0];
@@ -342,13 +358,12 @@
           </div>
         `;
 
-        // Check if user is the Admin
         if (user.email === 'at.kumar4562@gmail.com') {
           adminBtn.classList.remove('hidden');
           fetchAdminAnalytics();
         } else {
           adminBtn.classList.add('hidden');
-          switchDashboardTab('user'); // Force non-admins back to user tab if they get stuck
+          switchDashboardTab('user'); 
         }
 
         listenForUserTasks();
@@ -356,6 +371,7 @@
         authContainer.classList.remove('hidden');
         mainDashboard.classList.add('hidden');
         headerInfo.innerHTML = '';
+        currentTasksList = [];
       }
     });
 
@@ -381,32 +397,24 @@
         .then(userCredential => {
           const user = userCredential.user;
           user.updateProfile({ displayName: name });
-
           db.collection('users').doc(user.uid).set({
             uid: user.uid,
             name: name,
             email: email,
             createdAt: firebase.firestore.FieldValue.serverTimestamp()
           });
-
           alert("Account created successfully!");
-        })
-        .catch(err => alert("Registration Error: " + err.message));
+        }).catch(err => alert("Registration Error: " + err.message));
     }
 
     function handleLogin() {
       const email = document.getElementById('login-email').value.trim();
       const password = document.getElementById('login-password').value.trim();
-
       if (!email || !password) return alert("Please enter both email and password.");
-
-      auth.signInWithEmailAndPassword(email, password)
-        .catch(err => alert("Login Error: " + err.message));
+      auth.signInWithEmailAndPassword(email, password).catch(err => alert("Login Error: " + err.message));
     }
 
-    function handleSignOut() {
-      auth.signOut();
-    }
+    function handleSignOut() { auth.signOut(); }
 
     function switchDashboardTab(tab) {
       const userTab = document.getElementById('user-workspace-tab');
@@ -420,7 +428,6 @@
         userBtn.className = "py-2 px-4 border-b-2 border-indigo-500 font-semibold text-sm text-indigo-400 transition-colors";
         adminBtn.className = "py-2 px-4 border-b-2 border-transparent font-semibold text-sm text-slate-400 hover:text-slate-200 transition-colors";
       } else {
-        // Double check admin role before showing tab content
         if (currentUser && currentUser.email === 'at.kumar4562@gmail.com') {
           userTab.classList.add('hidden');
           adminTab.classList.remove('hidden');
@@ -433,6 +440,7 @@
       }
     }
 
+    // LISTENER FOR USER TASKS & UI
     function listenForUserTasks() {
       if (!currentUser) return;
       if (unsubscribeUserTasks) unsubscribeUserTasks();
@@ -443,6 +451,7 @@
         .onSnapshot(snapshot => {
           const tbody = document.getElementById('task-tbody');
           tbody.innerHTML = '';
+          currentTasksList = []; // Reset list for reminders
 
           let total = 0;
           let completed = 0;
@@ -456,68 +465,120 @@
           snapshot.forEach(doc => {
             total++;
             const t = doc.data();
+            t.id = doc.id;
+            currentTasksList.push(t); // Store for real-time checker
+            
             if (t.completed) completed++;
 
-            const id = doc.id;
+            // Escape single quotes for inline JS function calls
+            const safeTaskName = t.task.replace(/'/g, "\\'");
+            const safeTime = t.time.replace(/'/g, "\\'");
+            const safeCat = t.category.replace(/'/g, "\\'");
+            const safePri = t.priority.replace(/'/g, "\\'");
+
             const tr = document.createElement('tr');
             tr.className = "hover:bg-slate-700/30 transition-colors";
-
             tr.innerHTML = `
               <td class="py-3 px-3">
-                <input type="checkbox" ${t.completed ? 'checked' : ''} onchange="toggleTask('${id}', ${t.completed})" class="w-4 h-4 rounded text-indigo-600 bg-slate-900 border-slate-700 cursor-pointer">
+                <input type="checkbox" ${t.completed ? 'checked' : ''} onchange="toggleTask('${doc.id}', ${t.completed})" class="w-4 h-4 rounded text-indigo-600 bg-slate-900 border-slate-700 cursor-pointer">
               </td>
               <td class="py-3 px-3 font-mono text-xs text-slate-400">${t.time}</td>
               <td class="py-3 px-3 font-medium ${t.completed ? 'line-through text-slate-500' : 'text-slate-100'}">${t.task}</td>
               <td class="py-3 px-3"><span class="px-2 py-0.5 text-xs rounded bg-slate-700 text-slate-300">${t.category}</span></td>
               <td class="py-3 px-3"><span class="px-2 py-0.5 text-xs rounded border border-indigo-500/30 text-indigo-400">${t.priority}</span></td>
               <td class="py-3 px-3 text-center">
-                <button onclick="toggleReminder('${id}', '${t.task}', '${t.time}', ${t.reminderActive || false})" 
+                <button onclick="toggleReminder('${doc.id}', '${safeTaskName}', ${t.reminderActive || false})" 
                         class="text-xs px-2 py-1 rounded-md border transition ${t.reminderActive ? 'bg-amber-500/20 border-amber-500/40 text-amber-400' : 'bg-slate-800 border-slate-700 text-slate-500 hover:text-slate-300'}">
                   <i class="fa-solid fa-bell"></i> ${t.reminderActive ? 'On' : 'Off'}
                 </button>
               </td>
               <td class="py-3 px-3 text-right">
-                <button onclick="deleteTask('${id}')" class="text-slate-500 hover:text-rose-400 text-xs transition">
+                <!-- Editable Button -->
+                <button onclick="editTask('${doc.id}', '${safeTaskName}', '${safeTime}', '${safeCat}', '${safePri}')" class="text-slate-500 hover:text-indigo-400 text-xs transition mr-3" title="Edit Task">
+                  <i class="fa-solid fa-pen"></i>
+                </button>
+                <button onclick="deleteTask('${doc.id}')" class="text-slate-500 hover:text-rose-400 text-xs transition" title="Delete Task">
                   <i class="fa-solid fa-trash"></i>
                 </button>
               </td>
             `;
             tbody.appendChild(tr);
           });
-
           updateMetrics(total, completed);
         });
     }
 
-    function updateMetrics(total, completed) {
-      const remaining = total - completed;
-      const rate = total > 0 ? Math.round((completed / total) * 100) : 0;
+    // REAL-TIME REMINDER SYSTEM
+    function checkTaskReminders() {
+      if (!currentUser || currentTasksList.length === 0) return;
+      
+      const now = new Date();
+      let h = now.getHours();
+      let m = now.getMinutes();
+      let ampm = h >= 12 ? 'PM' : 'AM';
+      h = h % 12 || 12; // Convert 24h to 12h
+      let mStr = m < 10 ? '0' + m : m;
+      let currentTimeFormatted = `${h}:${mStr} ${ampm}`; // e.g. "8:00 AM"
 
-      document.getElementById('metric-total').innerText = total;
-      document.getElementById('metric-completed').innerText = completed;
-      document.getElementById('metric-remaining').innerText = remaining;
-      document.getElementById('progress-percent-text').innerText = `${rate}%`;
-      document.getElementById('progress-bar').style.width = `${rate}%`;
-
-      const ctx = document.getElementById('completionChart').getContext('2d');
-      if (chartInstance) chartInstance.destroy();
-
-      chartInstance = new Chart(ctx, {
-        type: 'doughnut',
-        data: {
-          labels: ['Completed', 'Remaining'],
-          datasets: [{
-            data: [completed, remaining],
-            backgroundColor: ['#10b981', '#f59e0b'],
-            borderWidth: 0
-          }]
-        },
-        options: {
-          plugins: { legend: { display: false } },
-          cutout: '75%',
-          animation: { animateScale: true }
+      currentTasksList.forEach(t => {
+        // If reminder is ON, not completed, hasn't been notified yet, and matches time string
+        if (t.reminderActive && !t.completed && !t.notified) {
+          if (t.time.includes(currentTimeFormatted)) {
+            // Trigger Notification
+            if ("Notification" in window && Notification.permission === "granted") {
+              new Notification("Task Reminder", { body: `Hey! It's time for: ${t.task}` });
+            }
+            alert(`Hey! It's time for the ${t.task}`);
+            
+            // Mark as notified so it doesn't alert every second
+            db.collection('tasks').doc(t.id).update({ notified: true });
+          }
         }
       });
+    }
+
+    function editTask(id, oldTask, oldTime, oldCat, oldPri) {
+      const title = prompt("Edit Task Name:", oldTask);
+      if (title === null) return; 
+      const time = prompt("Edit Time Slot (e.g. 8:00 AM - 9:00 AM):", oldTime);
+      const category = prompt("Edit Category:", oldCat);
+      const priority = prompt("Edit Priority:", oldPri);
+
+      db.collection('tasks').doc(id).update({
+        task: title || oldTask,
+        time: time || oldTime,
+        category: category || oldCat,
+        priority: priority || oldPri,
+        notified: false // Reset reminder status if edited
+      });
+    }
+
+    // ADMIN USER VIEWER LOGIC
+    function viewUserSchedule(uid, name) {
+      document.getElementById('admin-schedule-viewer').classList.remove('hidden');
+      document.getElementById('admin-schedule-name').innerText = name + "'s Schedule (" + dateInput.value + ")";
+
+      db.collection('tasks')
+        .where('uid', '==', uid)
+        .where('date', '==', dateInput.value)
+        .onSnapshot(snapshot => {
+          const tbody = document.getElementById('admin-schedule-tbody');
+          tbody.innerHTML = '';
+          if(snapshot.empty) {
+            tbody.innerHTML = '<tr><td colspan="3" class="text-center py-4 text-slate-500">No schedule created for today.</td></tr>';
+            return;
+          }
+          snapshot.forEach(doc => {
+            const t = doc.data();
+            tbody.innerHTML += `
+              <tr class="border-b border-slate-800/50">
+                <td class="py-2 text-xs text-slate-400">${t.time}</td>
+                <td class="py-2 ${t.completed ? 'line-through text-slate-600' : 'text-slate-200'}">${t.task}</td>
+                <td class="py-2 text-xs font-bold ${t.completed ? 'text-emerald-500' : 'text-amber-500'}">${t.completed ? 'Done' : 'Pending'}</td>
+              </tr>
+            `;
+          });
+        });
     }
 
     async function fetchAdminAnalytics() {
@@ -525,7 +586,7 @@
 
       try {
         const usersSnap = await db.collection('users').get();
-        const tasksSnap = await db.collection('tasks').get();
+        const tasksSnap = await db.collection('tasks').where('date', '==', dateInput.value).get();
         const subsSnap = await db.collection('daily_submissions').get();
 
         const totalUsers = usersSnap.size;
@@ -553,51 +614,62 @@
         const tbody = document.getElementById('admin-users-tbody');
         tbody.innerHTML = '';
 
-        if (usersSnap.empty) {
-          tbody.innerHTML = `<tr><td colspan="6" class="text-center py-6 text-slate-500">No registered users yet.</td></tr>`;
-          return;
-        }
-
         usersSnap.forEach(doc => {
           const u = doc.data();
           const stats = userTaskCounts[u.uid] || { total: 0, done: 0 };
-          const dateJoined = u.createdAt ? new Date(u.createdAt.seconds * 1000).toLocaleDateString() : 'Recent';
+          const safeName = (u.name || 'User').replace(/'/g, "\\'");
 
-          const tr = document.createElement('tr');
-          tr.innerHTML = `
-            <td class="py-3 px-3 font-medium text-slate-100">${u.name || 'Anonymous User'}</td>
-            <td class="py-3 px-3 font-mono text-xs text-slate-400">${u.email}</td>
-            <td class="py-3 px-3 text-xs text-slate-400">${dateJoined}</td>
-            <td class="py-3 px-3 font-bold text-indigo-400">${stats.total}</td>
-            <td class="py-3 px-3 font-bold text-emerald-400">${stats.done}</td>
-            <td class="py-3 px-3"><span class="px-2 py-0.5 text-xs rounded bg-emerald-500/20 text-emerald-400 border border-emerald-500/30">Active</span></td>
+          tbody.innerHTML += `
+            <tr class="hover:bg-slate-800/50 transition border-b border-slate-800">
+              <td class="py-3 px-3 font-medium text-slate-100">${u.name || 'Anonymous User'}</td>
+              <td class="py-3 px-3 font-mono text-xs text-slate-400">${u.email}</td>
+              <td class="py-3 px-3 font-bold text-indigo-400">${stats.total}</td>
+              <td class="py-3 px-3 font-bold text-emerald-400">${stats.done}</td>
+              <td class="py-3 px-3 text-center">
+                <button onclick="viewUserSchedule('${u.uid}', '${safeName}')" class="bg-indigo-600/20 hover:bg-indigo-500/40 text-indigo-400 border border-indigo-500/30 text-xs px-3 py-1.5 rounded-lg transition">View</button>
+              </td>
+            </tr>
           `;
-          tbody.appendChild(tr);
         });
+      } catch (err) { console.error("Admin fetch error: ", err); }
+    }
 
-      } catch (err) {
-        console.error("Admin fetch error: ", err);
-      }
+    function updateMetrics(total, completed) {
+      const remaining = total - completed;
+      const rate = total > 0 ? Math.round((completed / total) * 100) : 0;
+      document.getElementById('metric-total').innerText = total;
+      document.getElementById('metric-completed').innerText = completed;
+      document.getElementById('metric-remaining').innerText = remaining;
+      document.getElementById('progress-percent-text').innerText = `${rate}%`;
+      document.getElementById('progress-bar').style.width = `${rate}%`;
+
+      const ctx = document.getElementById('completionChart').getContext('2d');
+      if (chartInstance) chartInstance.destroy();
+      chartInstance = new Chart(ctx, {
+        type: 'doughnut',
+        data: {
+          labels: ['Completed', 'Remaining'],
+          datasets: [{ data: [completed, remaining], backgroundColor: ['#10b981', '#f59e0b'], borderWidth: 0 }]
+        },
+        options: { plugins: { legend: { display: false } }, cutout: '75%', animation: { animateScale: true } }
+      });
     }
 
     function requestNotificationPermission() {
       if ("Notification" in window) {
         Notification.requestPermission().then(p => {
-          if (p === "granted") alert("Desktop reminders enabled!");
+          if (p === "granted") alert("Desktop reminders enabled! Leave this tab open in the background.");
         });
-      } else {
-        alert("Desktop notifications are not supported in this browser.");
       }
     }
 
-    function toggleReminder(id, taskTitle, timeSlot, currentStatus) {
-      db.collection('tasks').doc(id).update({ reminderActive: !currentStatus });
+    function toggleReminder(id, taskTitle, currentStatus) {
+      db.collection('tasks').doc(id).update({ reminderActive: !currentStatus, notified: false });
     }
 
     function checkSubmissionTimeWindow() {
       const currentHour = new Date().getHours();
       const isOpen = (currentHour >= 22 || currentHour < 5);
-
       const badge = document.getElementById('submission-status-badge');
       const submitBtn = document.getElementById('submit-response-btn');
       const notesArea = document.getElementById('submission-notes');
@@ -630,17 +702,18 @@
       }).then(() => {
         alert("Daily response submitted securely to the database!");
         document.getElementById('submission-notes').value = '';
-      }).catch((err) => {
-        alert("Failed to submit: " + err.message);
       });
     }
 
-    dateInput.addEventListener('change', listenForUserTasks);
+    dateInput.addEventListener('change', () => {
+      listenForUserTasks();
+      if(currentUser && currentUser.email === 'at.kumar4562@gmail.com') fetchAdminAnalytics();
+    });
 
     function addNewTask() {
       const title = prompt("Task title:");
       if (!title) return;
-      const time = prompt("Planned time slot (e.g. 8:00-9:00 AM):", "8:00–8:30 AM");
+      const time = prompt("Planned time slot (e.g. 8:00 AM - 9:00 AM):", "8:00 AM");
       const category = prompt("Category (College, Study, Personal, Research):", "Personal");
       const priority = prompt("Priority (High, Medium, Low):", "Medium");
 
@@ -653,26 +726,27 @@
         priority: priority || 'Medium',
         completed: false,
         reminderActive: false,
+        notified: false,
         createdAt: firebase.firestore.FieldValue.serverTimestamp()
       });
     }
 
     function seedInitialTasks() {
       const defaultTimetable = [
-        { time: '8:00–8:30 AM', task: 'Wake up + get ready', category: 'Personal', priority: 'Medium' },
-        { time: '8:30–9:00 AM', task: 'Breakfast + reach college', category: 'Personal', priority: 'Medium' },
-        { time: '9:00 AM–5:00 PM', task: 'College Classes / Lab', category: 'College', priority: 'High' },
-        { time: '5:00–5:30 PM', task: 'Snacks + decompress', category: 'Personal', priority: 'Low' },
-        { time: '5:30–6:00 PM', task: 'Freshen up', category: 'Personal', priority: 'Medium' },
-        { time: '6:00–7:00 PM', task: 'Pharmacology / Study', category: 'Study', priority: 'High' },
-        { time: '7:00–7:30 PM', task: 'Gaming / Free time', category: 'Personal', priority: 'Low' },
-        { time: '7:30–8:30 PM', task: 'Review Article — Session 1', category: 'Research', priority: 'High' },
-        { time: '8:30–9:00 PM', task: 'Break / free time', category: 'Personal', priority: 'Low' },
-        { time: '9:00–9:30 PM', task: 'Dinner', category: 'Personal', priority: 'Medium' },
-        { time: '9:30–10:00 PM', task: 'Relax / prepare for attendance', category: 'Personal', priority: 'Low' },
-        { time: '10:00–10:30 PM', task: 'Attendance', category: 'College', priority: 'High' },
-        { time: '10:30–11:30 PM', task: 'Therapeutics / Revision', category: 'Study', priority: 'High' },
-        { time: '11:30 PM–12:30 AM', task: 'Review Article — Session 2', category: 'Research', priority: 'High' }
+        { time: '8:00 AM - 8:30 AM', task: 'Wake up + get ready', category: 'Personal', priority: 'Medium' },
+        { time: '8:30 AM - 9:00 AM', task: 'Breakfast + reach college', category: 'Personal', priority: 'Medium' },
+        { time: '9:00 AM - 5:00 PM', task: 'College Classes / Lab', category: 'College', priority: 'High' },
+        { time: '5:00 PM - 5:30 PM', task: 'Snacks + decompress', category: 'Personal', priority: 'Low' },
+        { time: '5:30 PM - 6:00 PM', task: 'Freshen up', category: 'Personal', priority: 'Medium' },
+        { time: '6:00 PM - 7:00 PM', task: 'Pharmacology / Study', category: 'Study', priority: 'High' },
+        { time: '7:00 PM - 7:30 PM', task: 'Gaming / Free time', category: 'Personal', priority: 'Low' },
+        { time: '7:30 PM - 8:30 PM', task: 'Review Article — Session 1', category: 'Research', priority: 'High' },
+        { time: '8:30 PM - 9:00 PM', task: 'Break / free time', category: 'Personal', priority: 'Low' },
+        { time: '9:00 PM - 9:30 PM', task: 'Dinner', category: 'Personal', priority: 'Medium' },
+        { time: '9:30 PM - 10:00 PM', task: 'Relax / prepare for attendance', category: 'Personal', priority: 'Low' },
+        { time: '10:00 PM - 10:30 PM', task: 'Attendance', category: 'College', priority: 'High' },
+        { time: '10:30 PM - 11:30 PM', task: 'Therapeutics / Revision', category: 'Study', priority: 'High' },
+        { time: '11:30 PM - 12:30 AM', task: 'Review Article — Session 2', category: 'Research', priority: 'High' }
       ];
 
       const batch = db.batch();
@@ -687,25 +761,20 @@
           priority: item.priority,
           completed: false,
           reminderActive: false,
+          notified: false,
           createdAt: firebase.firestore.FieldValue.serverTimestamp()
         });
       });
-
       batch.commit().then(() => alert("Loaded timetable for " + dateInput.value));
     }
 
-    function toggleTask(id, currentStatus) {
-      db.collection('tasks').doc(id).update({ completed: !currentStatus });
-    }
+    function toggleTask(id, currentStatus) { db.collection('tasks').doc(id).update({ completed: !currentStatus }); }
+    function deleteTask(id) { if(confirm("Delete this task?")) { db.collection('tasks').doc(id).delete(); } }
 
-    function deleteTask(id) {
-      if(confirm("Delete this task?")) {
-        db.collection('tasks').doc(id).delete();
-      }
-    }
-
+    // Start background checks (Timers)
     checkSubmissionTimeWindow();
-    setInterval(checkSubmissionTimeWindow, 60000);
+    setInterval(checkSubmissionTimeWindow, 60000); // Check lock window every 60s
+    setInterval(checkTaskReminders, 15000); // Check reminders every 15s
   </script>
 </body>
 </html>
