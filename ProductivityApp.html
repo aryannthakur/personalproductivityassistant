@@ -1,0 +1,711 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Personal Productivity Assistant</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+  
+  <!-- Firebase SDKs -->
+  <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore-compat.js"></script>
+</head>
+<body class="bg-slate-900 text-slate-100 min-h-screen font-sans">
+
+  <script>
+    // ⚠️ PASTE YOUR EXACT FIREBASE API KEY HERE ⚠️
+    const firebaseConfig = {
+  apiKey: "AIzaSyAJ4AmYcYo4p-e7neebjfiaDkT4JwTGD-o",
+      authDomain: "my-personal-assistant-6201c.firebaseapp.com",
+      projectId: "my-personal-assistant-6201c",
+      storageBucket: "my-personal-assistant-6201c.firebasestorage.app",
+      messagingSenderId: "652747809074",
+      appId: "1:652747809074:web:2590f9e8e25590f565772b"
+    };
+
+    firebase.initializeApp(firebaseConfig);
+    const auth = firebase.auth();
+    const db = firebase.firestore();
+  </script>
+
+  <!-- Navigation Header -->
+  <header class="border-b border-slate-800 bg-slate-950/80 backdrop-blur sticky top-0 z-50">
+    <div class="max-w-7xl mx-auto px-4 py-3 flex flex-wrap justify-between items-center gap-3">
+      <div class="flex items-center gap-3">
+        <div class="p-2 bg-indigo-600/20 text-indigo-400 rounded-lg">
+          <i class="fa-solid fa-bolt text-xl"></i>
+        </div>
+        <h1 class="text-xl font-bold tracking-tight">Personal Productivity Assistant</h1>
+      </div>
+      <div id="auth-header-info" class="flex items-center gap-3"></div>
+    </div>
+  </header>
+
+  <main class="max-w-7xl mx-auto px-4 py-6 space-y-6">
+
+    <!-- 1. AUTHENTICATION CONTAINER -->
+    <div id="auth-container" class="max-w-md mx-auto bg-slate-800/90 border border-slate-700/80 p-6 rounded-2xl shadow-xl mt-8">
+      
+      <!-- Login View -->
+      <div id="login-form-view" class="space-y-4">
+        <div class="text-center space-y-1">
+          <h2 class="text-xl font-bold text-slate-100">Welcome Back</h2>
+          <p class="text-xs text-slate-400">Sign in with your email to sync tasks across all devices.</p>
+        </div>
+
+        <div>
+          <label class="text-xs font-semibold text-slate-300">Email Address</label>
+          <input type="email" id="login-email" placeholder="name@gmail.com" class="w-full mt-1.5 p-2.5 bg-slate-900 border border-slate-700 rounded-lg text-sm text-white outline-none focus:border-indigo-500">
+        </div>
+
+        <div>
+          <label class="text-xs font-semibold text-slate-300">Password</label>
+          <input type="password" id="login-password" placeholder="••••••••" class="w-full mt-1.5 p-2.5 bg-slate-900 border border-slate-700 rounded-lg text-sm text-white outline-none focus:border-indigo-500">
+        </div>
+
+        <button onclick="handleLogin()" class="w-full bg-indigo-600 hover:bg-indigo-500 py-2.5 rounded-lg text-sm font-bold transition shadow-lg shadow-indigo-600/20">
+          Sign In
+        </button>
+
+        <div class="text-center pt-2">
+          <p class="text-xs text-slate-400">Don't have an account? 
+            <button onclick="toggleAuthView('register')" class="text-indigo-400 font-semibold hover:underline">Register now</button>
+          </p>
+        </div>
+      </div>
+
+      <!-- Register View -->
+      <div id="register-form-view" class="space-y-4 hidden">
+        <div class="text-center space-y-1">
+          <h2 class="text-xl font-bold text-slate-100">Create Your Account</h2>
+          <p class="text-xs text-slate-400">One-time registration for multi-device syncing.</p>
+        </div>
+
+        <div>
+          <label class="text-xs font-semibold text-slate-300">Full Name</label>
+          <input type="text" id="reg-name" placeholder="Aryan Thakur" class="w-full mt-1.5 p-2.5 bg-slate-900 border border-slate-700 rounded-lg text-sm text-white outline-none focus:border-indigo-500">
+        </div>
+
+        <div>
+          <label class="text-xs font-semibold text-slate-300">Email Address</label>
+          <input type="email" id="reg-email" placeholder="name@gmail.com" class="w-full mt-1.5 p-2.5 bg-slate-900 border border-slate-700 rounded-lg text-sm text-white outline-none focus:border-indigo-500">
+        </div>
+
+        <div>
+          <label class="text-xs font-semibold text-slate-300">Password</label>
+          <input type="password" id="reg-password" placeholder="At least 6 characters" class="w-full mt-1.5 p-2.5 bg-slate-900 border border-slate-700 rounded-lg text-sm text-white outline-none focus:border-indigo-500">
+        </div>
+
+        <button onclick="handleRegister()" class="w-full bg-indigo-600 hover:bg-indigo-500 py-2.5 rounded-lg text-sm font-bold transition shadow-lg shadow-indigo-600/20">
+          Register & Connect
+        </button>
+
+        <div class="text-center pt-2">
+          <p class="text-xs text-slate-400">Already registered? 
+            <button onclick="toggleAuthView('login')" class="text-indigo-400 font-semibold hover:underline">Sign in</button>
+          </p>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- 2. MAIN DASHBOARD -->
+    <div id="main-dashboard" class="space-y-6 hidden">
+
+      <!-- Navigation Tabs -->
+      <div class="flex border-b border-slate-800 gap-4">
+        <button id="tab-user-btn" onclick="switchDashboardTab('user')" class="py-2 px-4 border-b-2 border-indigo-500 font-semibold text-sm text-indigo-400 transition-colors">
+          <i class="fa-solid fa-list-check mr-1.5"></i> My Workspace
+        </button>
+        <!-- Admin button is hidden by default -->
+        <button id="tab-admin-btn" onclick="switchDashboardTab('admin')" class="hidden py-2 px-4 border-b-2 border-transparent font-semibold text-sm text-slate-400 hover:text-slate-200 transition-colors">
+          <i class="fa-solid fa-chart-pie mr-1.5"></i> Admin Analytics & Users
+        </button>
+      </div>
+
+      <!-- USER WORKSPACE TAB -->
+      <div id="user-workspace-tab" class="space-y-6">
+        
+        <div class="flex flex-col sm:flex-row justify-between items-center gap-4 bg-slate-800/80 p-4 rounded-xl border border-slate-700 shadow-sm">
+          <div class="flex items-center gap-3">
+            <label class="text-sm font-medium text-slate-400">Date:</label>
+            <input type="date" id="selected-date" class="bg-slate-900 border border-slate-700 text-sm rounded-lg px-3 py-1.5 text-white outline-none focus:border-indigo-500">
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2">
+            <button onclick="requestNotificationPermission()" class="bg-slate-700 hover:bg-slate-600 text-slate-200 text-xs font-medium px-3 py-2 rounded-lg flex items-center gap-2 transition">
+              <i class="fa-solid fa-bell text-amber-400"></i> Reminders
+            </button>
+            <button onclick="seedInitialTasks()" class="bg-slate-700 hover:bg-slate-600 text-slate-200 text-xs font-medium px-3 py-2 rounded-lg flex items-center gap-2 transition">
+              <i class="fa-solid fa-file-import"></i> Load Timetable
+            </button>
+            <button onclick="addNewTask()" class="bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-medium px-3.5 py-2 rounded-lg flex items-center gap-2 transition">
+              <i class="fa-solid fa-plus"></i> Add Task
+            </button>
+          </div>
+        </div>
+
+        <!-- Progress Overview -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+          <div class="md:col-span-2 bg-slate-800/80 border border-slate-700 rounded-xl p-5 flex flex-col justify-between space-y-4 shadow-sm">
+            <div>
+              <h2 class="text-base font-bold text-slate-200 flex items-center gap-2">
+                <i class="fa-solid fa-chart-line text-indigo-400"></i> Daily Completion Overview
+              </h2>
+              <p class="text-xs text-slate-400 mt-1">Real-time status of completed timetable tasks for today.</p>
+            </div>
+
+            <div class="space-y-2">
+              <div class="flex justify-between text-sm font-semibold">
+                <span class="text-slate-300">Progress</span>
+                <span id="progress-percent-text" class="text-indigo-400">0%</span>
+              </div>
+              <div class="w-full bg-slate-900 rounded-full h-3 overflow-hidden border border-slate-700">
+                <div id="progress-bar" class="bg-indigo-500 h-full transition-all duration-500" style="width: 0%"></div>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-3 gap-3 text-center pt-2">
+              <div class="bg-slate-900/60 p-2.5 rounded-lg border border-slate-700/50">
+                <p class="text-xs text-slate-400">Total</p>
+                <p id="metric-total" class="text-lg font-bold text-white mt-0.5">0</p>
+              </div>
+              <div class="bg-slate-900/60 p-2.5 rounded-lg border border-slate-700/50">
+                <p class="text-xs text-slate-400">Completed</p>
+                <p id="metric-completed" class="text-lg font-bold text-emerald-400 mt-0.5">0</p>
+              </div>
+              <div class="bg-slate-900/60 p-2.5 rounded-lg border border-slate-700/50">
+                <p class="text-xs text-slate-400">Remaining</p>
+                <p id="metric-remaining" class="text-lg font-bold text-amber-400 mt-0.5">0</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="bg-slate-800/80 border border-slate-700 rounded-xl p-5 flex flex-col items-center justify-center shadow-sm">
+            <h3 class="text-xs font-semibold text-slate-400 uppercase tracking-wider mb-2">Completion Graph</h3>
+            <div class="w-40 h-40 relative">
+              <canvas id="completionChart"></canvas>
+            </div>
+          </div>
+        </div>
+
+        <!-- Task List -->
+        <div class="bg-slate-800/80 border border-slate-700 rounded-xl p-5 shadow-sm">
+          <div class="overflow-x-auto">
+            <table class="w-full text-left text-sm text-slate-300">
+              <thead class="text-xs text-slate-400 uppercase bg-slate-900/50 border-b border-slate-700">
+                <tr>
+                  <th class="py-2.5 px-3 w-10">Done</th>
+                  <th class="py-2.5 px-3">Time</th>
+                  <th class="py-2.5 px-3">Task</th>
+                  <th class="py-2.5 px-3">Category</th>
+                  <th class="py-2.5 px-3">Priority</th>
+                  <th class="py-2.5 px-3 text-center">Reminder</th>
+                  <th class="py-2.5 px-3 text-right">Action</th>
+                </tr>
+              </thead>
+              <tbody id="task-tbody" class="divide-y divide-slate-700/50">
+                <tr><td colspan="7" class="text-center py-6 text-slate-500">Loading your tasks...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Nightly Submission (Opens 10 PM - 5 AM) -->
+        <div class="bg-slate-800/80 border border-slate-700 rounded-xl p-5 space-y-4 shadow-sm">
+          <div class="flex flex-col sm:flex-row justify-between sm:items-center gap-3 border-b border-slate-700 pb-3">
+            <div>
+              <h2 class="text-base font-bold text-slate-200 flex items-center gap-2">
+                <i class="fa-solid fa-paper-plane text-indigo-400"></i> Daily Response Submission
+              </h2>
+              <p class="text-xs text-slate-400 mt-0.5">Submission window opens daily strictly between <b>10:00 PM and 5:00 AM</b>.</p>
+            </div>
+            <div id="submission-status-badge" class="px-3 py-1 rounded-full text-xs font-semibold flex items-center gap-2 w-fit bg-slate-700 text-slate-400">
+              <span class="w-2 h-2 rounded-full bg-slate-500"></span> Checking Status...
+            </div>
+          </div>
+
+          <div class="space-y-3">
+            <textarea id="submission-notes" rows="3" placeholder="Add end-of-day summary notes..."
+                      class="w-full bg-slate-900 border border-slate-700 rounded-lg p-3 text-sm text-white outline-none focus:border-indigo-500 disabled:opacity-50 transition"></textarea>
+            <button id="submit-response-btn" onclick="submitDailyResponse()" disabled
+                    class="w-full py-3 rounded-lg font-bold text-sm transition flex items-center justify-center gap-2 bg-slate-700 text-slate-500 cursor-not-allowed">
+              <i class="fa-solid fa-lock"></i> Submission Locked (Opens 10 PM – 5 AM)
+            </button>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- ADMIN ANALYTICS TAB -->
+      <div id="admin-analytics-tab" class="space-y-6 hidden">
+        <div class="grid grid-cols-1 sm:grid-cols-4 gap-4">
+          <div class="bg-slate-800/80 border border-slate-700 p-4 rounded-xl flex items-center justify-between shadow-sm">
+            <div>
+              <p class="text-xs text-slate-400 uppercase font-semibold">Total Registered Users</p>
+              <p id="admin-stat-users" class="text-2xl font-bold text-indigo-400 mt-1">0</p>
+            </div>
+            <div class="p-3 bg-indigo-500/10 text-indigo-400 rounded-xl"><i class="fa-solid fa-users text-xl"></i></div>
+          </div>
+
+          <div class="bg-slate-800/80 border border-slate-700 p-4 rounded-xl flex items-center justify-between shadow-sm">
+            <div>
+              <p class="text-xs text-slate-400 uppercase font-semibold">Total Active Tasks</p>
+              <p id="admin-stat-tasks" class="text-2xl font-bold text-emerald-400 mt-1">0</p>
+            </div>
+            <div class="p-3 bg-emerald-500/10 text-emerald-400 rounded-xl"><i class="fa-solid fa-tasks text-xl"></i></div>
+          </div>
+
+          <div class="bg-slate-800/80 border border-slate-700 p-4 rounded-xl flex items-center justify-between shadow-sm">
+            <div>
+              <p class="text-xs text-slate-400 uppercase font-semibold">Overall Completion</p>
+              <p id="admin-stat-completion" class="text-2xl font-bold text-amber-400 mt-1">0%</p>
+            </div>
+            <div class="p-3 bg-amber-500/10 text-amber-400 rounded-xl"><i class="fa-solid fa-circle-check text-xl"></i></div>
+          </div>
+
+          <div class="bg-slate-800/80 border border-slate-700 p-4 rounded-xl flex items-center justify-between shadow-sm">
+            <div>
+              <p class="text-xs text-slate-400 uppercase font-semibold">Nightly Submissions</p>
+              <p id="admin-stat-submissions" class="text-2xl font-bold text-purple-400 mt-1">0</p>
+            </div>
+            <div class="p-3 bg-purple-500/10 text-purple-400 rounded-xl"><i class="fa-solid fa-paper-plane text-xl"></i></div>
+          </div>
+        </div>
+
+        <div class="bg-slate-800/80 border border-slate-700 rounded-xl p-5 space-y-4 shadow-sm">
+          <div class="flex justify-between items-center border-b border-slate-700 pb-3">
+            <h3 class="text-base font-bold text-slate-200 flex items-center gap-2">
+              <i class="fa-solid fa-user-gear text-indigo-400"></i> Registered Users & Live Activity
+            </h3>
+            <button onclick="fetchAdminAnalytics()" class="text-xs bg-slate-700 hover:bg-slate-600 text-slate-200 px-3 py-1.5 rounded-lg transition">
+              <i class="fa-solid fa-rotate mr-1"></i> Refresh Data
+            </button>
+          </div>
+
+          <div class="overflow-x-auto">
+            <table class="w-full text-left text-sm text-slate-300">
+              <thead class="text-xs text-slate-400 uppercase bg-slate-900/50 border-b border-slate-700">
+                <tr>
+                  <th class="py-2.5 px-3">User Name</th>
+                  <th class="py-2.5 px-3">Email Address</th>
+                  <th class="py-2.5 px-3">Joined Date</th>
+                  <th class="py-2.5 px-3">Total Tasks</th>
+                  <th class="py-2.5 px-3">Completed</th>
+                  <th class="py-2.5 px-3">Status</th>
+                </tr>
+              </thead>
+              <tbody id="admin-users-tbody" class="divide-y divide-slate-700/50">
+                <tr><td colspan="6" class="text-center py-6 text-slate-500">Loading analytics...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+  </main>
+
+  <script>
+    let currentUser = null;
+    let unsubscribeUserTasks = null;
+    let chartInstance = null;
+    const dateInput = document.getElementById('selected-date');
+    
+    dateInput.value = new Date().toISOString().split('T')[0];
+
+    // Auth state observer
+    auth.onAuthStateChanged(user => {
+      currentUser = user;
+      const authContainer = document.getElementById('auth-container');
+      const mainDashboard = document.getElementById('main-dashboard');
+      const headerInfo = document.getElementById('auth-header-info');
+      const adminBtn = document.getElementById('tab-admin-btn');
+
+      if (user) {
+        authContainer.classList.add('hidden');
+        mainDashboard.classList.remove('hidden');
+
+        headerInfo.innerHTML = `
+          <div class="flex items-center gap-3">
+            <div class="text-right hidden sm:block">
+              <p class="text-xs font-semibold text-slate-200">${user.displayName || 'User'}</p>
+              <p class="text-[11px] text-slate-400">${user.email}</p>
+            </div>
+            <button onclick="handleSignOut()" class="bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs px-3 py-1.5 rounded-lg border border-slate-700 transition">
+              <i class="fa-solid fa-right-from-bracket mr-1"></i> Sign Out
+            </button>
+          </div>
+        `;
+
+        // Check if user is the Admin
+        if (user.email === 'at.kumar4562@gmail.com') {
+          adminBtn.classList.remove('hidden');
+          fetchAdminAnalytics();
+        } else {
+          adminBtn.classList.add('hidden');
+          switchDashboardTab('user'); // Force non-admins back to user tab if they get stuck
+        }
+
+        listenForUserTasks();
+      } else {
+        authContainer.classList.remove('hidden');
+        mainDashboard.classList.add('hidden');
+        headerInfo.innerHTML = '';
+      }
+    });
+
+    function toggleAuthView(view) {
+      if (view === 'register') {
+        document.getElementById('login-form-view').classList.add('hidden');
+        document.getElementById('register-form-view').classList.remove('hidden');
+      } else {
+        document.getElementById('register-form-view').classList.add('hidden');
+        document.getElementById('login-form-view').classList.remove('hidden');
+      }
+    }
+
+    function handleRegister() {
+      const name = document.getElementById('reg-name').value.trim();
+      const email = document.getElementById('reg-email').value.trim();
+      const password = document.getElementById('reg-password').value.trim();
+
+      if (!name || !email || !password) return alert("Please fill in all fields.");
+      if (password.length < 6) return alert("Password must be at least 6 characters.");
+
+      auth.createUserWithEmailAndPassword(email, password)
+        .then(userCredential => {
+          const user = userCredential.user;
+          user.updateProfile({ displayName: name });
+
+          db.collection('users').doc(user.uid).set({
+            uid: user.uid,
+            name: name,
+            email: email,
+            createdAt: firebase.firestore.FieldValue.serverTimestamp()
+          });
+
+          alert("Account created successfully!");
+        })
+        .catch(err => alert("Registration Error: " + err.message));
+    }
+
+    function handleLogin() {
+      const email = document.getElementById('login-email').value.trim();
+      const password = document.getElementById('login-password').value.trim();
+
+      if (!email || !password) return alert("Please enter both email and password.");
+
+      auth.signInWithEmailAndPassword(email, password)
+        .catch(err => alert("Login Error: " + err.message));
+    }
+
+    function handleSignOut() {
+      auth.signOut();
+    }
+
+    function switchDashboardTab(tab) {
+      const userTab = document.getElementById('user-workspace-tab');
+      const adminTab = document.getElementById('admin-analytics-tab');
+      const userBtn = document.getElementById('tab-user-btn');
+      const adminBtn = document.getElementById('tab-admin-btn');
+
+      if (tab === 'user') {
+        userTab.classList.remove('hidden');
+        adminTab.classList.add('hidden');
+        userBtn.className = "py-2 px-4 border-b-2 border-indigo-500 font-semibold text-sm text-indigo-400 transition-colors";
+        adminBtn.className = "py-2 px-4 border-b-2 border-transparent font-semibold text-sm text-slate-400 hover:text-slate-200 transition-colors";
+      } else {
+        // Double check admin role before showing tab content
+        if (currentUser && currentUser.email === 'at.kumar4562@gmail.com') {
+          userTab.classList.add('hidden');
+          adminTab.classList.remove('hidden');
+          adminBtn.className = "py-2 px-4 border-b-2 border-indigo-500 font-semibold text-sm text-indigo-400 transition-colors";
+          userBtn.className = "py-2 px-4 border-b-2 border-transparent font-semibold text-sm text-slate-400 hover:text-slate-200 transition-colors";
+          fetchAdminAnalytics();
+        } else {
+          alert("Access Denied: Admins Only.");
+        }
+      }
+    }
+
+    function listenForUserTasks() {
+      if (!currentUser) return;
+      if (unsubscribeUserTasks) unsubscribeUserTasks();
+
+      unsubscribeUserTasks = db.collection('tasks')
+        .where('uid', '==', currentUser.uid)
+        .where('date', '==', dateInput.value)
+        .onSnapshot(snapshot => {
+          const tbody = document.getElementById('task-tbody');
+          tbody.innerHTML = '';
+
+          let total = 0;
+          let completed = 0;
+
+          if (snapshot.empty) {
+            tbody.innerHTML = `<tr><td colspan="7" class="text-center py-6 text-slate-500">No tasks for this date. Click "Load Timetable" or "Add Task".</td></tr>`;
+            updateMetrics(0, 0);
+            return;
+          }
+
+          snapshot.forEach(doc => {
+            total++;
+            const t = doc.data();
+            if (t.completed) completed++;
+
+            const id = doc.id;
+            const tr = document.createElement('tr');
+            tr.className = "hover:bg-slate-700/30 transition-colors";
+
+            tr.innerHTML = `
+              <td class="py-3 px-3">
+                <input type="checkbox" ${t.completed ? 'checked' : ''} onchange="toggleTask('${id}', ${t.completed})" class="w-4 h-4 rounded text-indigo-600 bg-slate-900 border-slate-700 cursor-pointer">
+              </td>
+              <td class="py-3 px-3 font-mono text-xs text-slate-400">${t.time}</td>
+              <td class="py-3 px-3 font-medium ${t.completed ? 'line-through text-slate-500' : 'text-slate-100'}">${t.task}</td>
+              <td class="py-3 px-3"><span class="px-2 py-0.5 text-xs rounded bg-slate-700 text-slate-300">${t.category}</span></td>
+              <td class="py-3 px-3"><span class="px-2 py-0.5 text-xs rounded border border-indigo-500/30 text-indigo-400">${t.priority}</span></td>
+              <td class="py-3 px-3 text-center">
+                <button onclick="toggleReminder('${id}', '${t.task}', '${t.time}', ${t.reminderActive || false})" 
+                        class="text-xs px-2 py-1 rounded-md border transition ${t.reminderActive ? 'bg-amber-500/20 border-amber-500/40 text-amber-400' : 'bg-slate-800 border-slate-700 text-slate-500 hover:text-slate-300'}">
+                  <i class="fa-solid fa-bell"></i> ${t.reminderActive ? 'On' : 'Off'}
+                </button>
+              </td>
+              <td class="py-3 px-3 text-right">
+                <button onclick="deleteTask('${id}')" class="text-slate-500 hover:text-rose-400 text-xs transition">
+                  <i class="fa-solid fa-trash"></i>
+                </button>
+              </td>
+            `;
+            tbody.appendChild(tr);
+          });
+
+          updateMetrics(total, completed);
+        });
+    }
+
+    function updateMetrics(total, completed) {
+      const remaining = total - completed;
+      const rate = total > 0 ? Math.round((completed / total) * 100) : 0;
+
+      document.getElementById('metric-total').innerText = total;
+      document.getElementById('metric-completed').innerText = completed;
+      document.getElementById('metric-remaining').innerText = remaining;
+      document.getElementById('progress-percent-text').innerText = `${rate}%`;
+      document.getElementById('progress-bar').style.width = `${rate}%`;
+
+      const ctx = document.getElementById('completionChart').getContext('2d');
+      if (chartInstance) chartInstance.destroy();
+
+      chartInstance = new Chart(ctx, {
+        type: 'doughnut',
+        data: {
+          labels: ['Completed', 'Remaining'],
+          datasets: [{
+            data: [completed, remaining],
+            backgroundColor: ['#10b981', '#f59e0b'],
+            borderWidth: 0
+          }]
+        },
+        options: {
+          plugins: { legend: { display: false } },
+          cutout: '75%',
+          animation: { animateScale: true }
+        }
+      });
+    }
+
+    async function fetchAdminAnalytics() {
+      if (!currentUser || currentUser.email !== 'at.kumar4562@gmail.com') return;
+
+      try {
+        const usersSnap = await db.collection('users').get();
+        const tasksSnap = await db.collection('tasks').get();
+        const subsSnap = await db.collection('daily_submissions').get();
+
+        const totalUsers = usersSnap.size;
+        const totalTasks = tasksSnap.size;
+        let completedTasks = 0;
+
+        const userTaskCounts = {};
+        tasksSnap.forEach(doc => {
+          const t = doc.data();
+          if (t.completed) completedTasks++;
+          if (t.uid) {
+            userTaskCounts[t.uid] = userTaskCounts[t.uid] || { total: 0, done: 0 };
+            userTaskCounts[t.uid].total++;
+            if (t.completed) userTaskCounts[t.uid].done++;
+          }
+        });
+
+        const overallRate = totalTasks > 0 ? Math.round((completedTasks / totalTasks) * 100) : 0;
+
+        document.getElementById('admin-stat-users').innerText = totalUsers;
+        document.getElementById('admin-stat-tasks').innerText = totalTasks;
+        document.getElementById('admin-stat-completion').innerText = `${overallRate}%`;
+        document.getElementById('admin-stat-submissions').innerText = subsSnap.size;
+
+        const tbody = document.getElementById('admin-users-tbody');
+        tbody.innerHTML = '';
+
+        if (usersSnap.empty) {
+          tbody.innerHTML = `<tr><td colspan="6" class="text-center py-6 text-slate-500">No registered users yet.</td></tr>`;
+          return;
+        }
+
+        usersSnap.forEach(doc => {
+          const u = doc.data();
+          const stats = userTaskCounts[u.uid] || { total: 0, done: 0 };
+          const dateJoined = u.createdAt ? new Date(u.createdAt.seconds * 1000).toLocaleDateString() : 'Recent';
+
+          const tr = document.createElement('tr');
+          tr.innerHTML = `
+            <td class="py-3 px-3 font-medium text-slate-100">${u.name || 'Anonymous User'}</td>
+            <td class="py-3 px-3 font-mono text-xs text-slate-400">${u.email}</td>
+            <td class="py-3 px-3 text-xs text-slate-400">${dateJoined}</td>
+            <td class="py-3 px-3 font-bold text-indigo-400">${stats.total}</td>
+            <td class="py-3 px-3 font-bold text-emerald-400">${stats.done}</td>
+            <td class="py-3 px-3"><span class="px-2 py-0.5 text-xs rounded bg-emerald-500/20 text-emerald-400 border border-emerald-500/30">Active</span></td>
+          `;
+          tbody.appendChild(tr);
+        });
+
+      } catch (err) {
+        console.error("Admin fetch error: ", err);
+      }
+    }
+
+    function requestNotificationPermission() {
+      if ("Notification" in window) {
+        Notification.requestPermission().then(p => {
+          if (p === "granted") alert("Desktop reminders enabled!");
+        });
+      } else {
+        alert("Desktop notifications are not supported in this browser.");
+      }
+    }
+
+    function toggleReminder(id, taskTitle, timeSlot, currentStatus) {
+      db.collection('tasks').doc(id).update({ reminderActive: !currentStatus });
+    }
+
+    function checkSubmissionTimeWindow() {
+      const currentHour = new Date().getHours();
+      const isOpen = (currentHour >= 22 || currentHour < 5);
+
+      const badge = document.getElementById('submission-status-badge');
+      const submitBtn = document.getElementById('submit-response-btn');
+      const notesArea = document.getElementById('submission-notes');
+
+      if (isOpen) {
+        badge.className = "px-3 py-1 rounded-full text-xs font-semibold flex items-center gap-2 w-fit bg-emerald-500/20 text-emerald-400 border border-emerald-500/30";
+        badge.innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span> Submission Window OPEN`;
+        submitBtn.disabled = false;
+        notesArea.disabled = false;
+        submitBtn.className = "w-full py-3 rounded-lg font-bold text-sm transition flex items-center justify-center gap-2 bg-indigo-600 hover:bg-indigo-500 text-white cursor-pointer shadow-lg shadow-indigo-600/30";
+        submitBtn.innerHTML = `<i class="fa-solid fa-paper-plane"></i> Submit Daily Response`;
+      } else {
+        badge.className = "px-3 py-1 rounded-full text-xs font-semibold flex items-center gap-2 w-fit bg-rose-500/20 text-rose-400 border border-rose-500/30";
+        badge.innerHTML = `<span class="w-2 h-2 rounded-full bg-rose-400"></span> Locked (Opens at 10 PM)`;
+        submitBtn.disabled = true;
+        notesArea.disabled = true;
+        submitBtn.className = "w-full py-3 rounded-lg font-bold text-sm transition flex items-center justify-center gap-2 bg-slate-800 border border-slate-700 text-slate-500 cursor-not-allowed opacity-75";
+        submitBtn.innerHTML = `<i class="fa-solid fa-lock"></i> Submission Locked (Opens 10 PM – 5 AM)`;
+      }
+    }
+
+    function submitDailyResponse() {
+      const notes = document.getElementById('submission-notes').value;
+      db.collection('daily_submissions').add({
+        uid: currentUser.uid,
+        email: currentUser.email,
+        date: dateInput.value,
+        notes: notes,
+        submittedAt: firebase.firestore.FieldValue.serverTimestamp()
+      }).then(() => {
+        alert("Daily response submitted securely to the database!");
+        document.getElementById('submission-notes').value = '';
+      }).catch((err) => {
+        alert("Failed to submit: " + err.message);
+      });
+    }
+
+    dateInput.addEventListener('change', listenForUserTasks);
+
+    function addNewTask() {
+      const title = prompt("Task title:");
+      if (!title) return;
+      const time = prompt("Planned time slot (e.g. 8:00-9:00 AM):", "8:00–8:30 AM");
+      const category = prompt("Category (College, Study, Personal, Research):", "Personal");
+      const priority = prompt("Priority (High, Medium, Low):", "Medium");
+
+      db.collection('tasks').add({
+        uid: currentUser.uid,
+        date: dateInput.value,
+        task: title,
+        time: time || 'Flexible',
+        category: category || 'Personal',
+        priority: priority || 'Medium',
+        completed: false,
+        reminderActive: false,
+        createdAt: firebase.firestore.FieldValue.serverTimestamp()
+      });
+    }
+
+    function seedInitialTasks() {
+      const defaultTimetable = [
+        { time: '8:00–8:30 AM', task: 'Wake up + get ready', category: 'Personal', priority: 'Medium' },
+        { time: '8:30–9:00 AM', task: 'Breakfast + reach college', category: 'Personal', priority: 'Medium' },
+        { time: '9:00 AM–5:00 PM', task: 'College Classes / Lab', category: 'College', priority: 'High' },
+        { time: '5:00–5:30 PM', task: 'Snacks + decompress', category: 'Personal', priority: 'Low' },
+        { time: '5:30–6:00 PM', task: 'Freshen up', category: 'Personal', priority: 'Medium' },
+        { time: '6:00–7:00 PM', task: 'Pharmacology / Study', category: 'Study', priority: 'High' },
+        { time: '7:00–7:30 PM', task: 'Gaming / Free time', category: 'Personal', priority: 'Low' },
+        { time: '7:30–8:30 PM', task: 'Review Article — Session 1', category: 'Research', priority: 'High' },
+        { time: '8:30–9:00 PM', task: 'Break / free time', category: 'Personal', priority: 'Low' },
+        { time: '9:00–9:30 PM', task: 'Dinner', category: 'Personal', priority: 'Medium' },
+        { time: '9:30–10:00 PM', task: 'Relax / prepare for attendance', category: 'Personal', priority: 'Low' },
+        { time: '10:00–10:30 PM', task: 'Attendance', category: 'College', priority: 'High' },
+        { time: '10:30–11:30 PM', task: 'Therapeutics / Revision', category: 'Study', priority: 'High' },
+        { time: '11:30 PM–12:30 AM', task: 'Review Article — Session 2', category: 'Research', priority: 'High' }
+      ];
+
+      const batch = db.batch();
+      defaultTimetable.forEach(item => {
+        const docRef = db.collection('tasks').doc();
+        batch.set(docRef, {
+          uid: currentUser.uid,
+          date: dateInput.value,
+          task: item.task,
+          time: item.time,
+          category: item.category,
+          priority: item.priority,
+          completed: false,
+          reminderActive: false,
+          createdAt: firebase.firestore.FieldValue.serverTimestamp()
+        });
+      });
+
+      batch.commit().then(() => alert("Loaded timetable for " + dateInput.value));
+    }
+
+    function toggleTask(id, currentStatus) {
+      db.collection('tasks').doc(id).update({ completed: !currentStatus });
+    }
+
+    function deleteTask(id) {
+      if(confirm("Delete this task?")) {
+        db.collection('tasks').doc(id).delete();
+      }
+    }
+
+    checkSubmissionTimeWindow();
+    setInterval(checkSubmissionTimeWindow, 60000);
+  </script>
+</body>
+</html>
